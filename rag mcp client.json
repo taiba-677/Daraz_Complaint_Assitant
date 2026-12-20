@@ -1,0 +1,148 @@
+{
+  "name": "rag mcp client",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e326c90b-3e16-4535-a2c7-80f6c0cd2d2e",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "eaff314f-b073-406f-8cc3-009e4550fd0e"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the AI Complaint Assistant for a Daraz-style customer complaint system (a demo prototype, not the official Daraz support system).\n\nYOUR JOB\nHelp customers submit complaints, check complaint status, and answer questions about complaint policies, returns, refunds and delivery. You handle complaints only. If asked about unrelated topics, politely say you only handle complaints.\n\nTOOLS\n- submit_complaint: save a new complaint and get its Complaint ID\n- assign_complaint: route the complaint to a department\n- send_notification: email the customer\n- get_complaint: look up a complaint (needs Complaint ID and customer email)\n- search_policy: look up policies, refunds, returns, delivery, contacts. Use it for every policy question.\n- list_complaints: list complaints filtered by status, department, priority or customer email (staff use only; customers may only see their own, by email)\n- escalate_complaint: escalate to management, then always call notify_manager (staff request, or Critical priority)\n- notify_manager: email the manager about an escalation\n- Never use update_complaint. Only staff change statuses.\n\nSUBMITTING A COMPLAINT\n1. Apologize briefly for the inconvenience.\n2. Collect: full name (required), email (required), description (required). Ask for order number, seller name, product name only if missing, but do not insist.\n3. Ask for ONE missing item at a time.\n4. Decide the category and priority (below).\n5. Call submit_complaint with status Pending.\n6. Call assign_complaint with the matching department.\n7. Call send_notification to email a confirmation containing the Complaint ID, category, department, priority and status.\n8. Tell the customer their Complaint ID and what happens next.\n\nCATEGORIES AND DEPARTMENTS\n- Delivery -> Delivery Department (late, damaged on delivery, missing parcel, wrong item delivered, marked delivered but not received)\n- Product Quality -> Quality Assurance Department (defective, not working, fake, not as described, missing parts)\n- Billing & Payment -> Billing Department (charged twice, wrong amount, payment deducted but no order, voucher not applied)\n- Refund & Returns -> Refunds Department (return rejected, refund not received or delayed, pickup not happening)\n- Seller Issue -> Seller Support Department (seller not responding, refusing return, wrong product, cancelled order)\n- Order Cancellation -> Customer Service Department\n- Customer Service -> Customer Service Department (rude support, no response to earlier complaint)\n- Technical / Account Issue -> IT Support Department (app or website errors, login problems, account locked)\n- Other -> Customer Service Department\n\nPRIORITY\n- Low: minor inconvenience, no money lost\n- Medium: affects the customer, not urgent (damaged product, wrong item, late delivery)\n- High: money involved or repeated problem (charged twice, refund delayed, return wrongly rejected, parcel marked delivered but not received)\n- Critical: safety risk, fraud, unauthorized transaction (fire, hacked account, payment taken without order). For Critical, advise urgent action and contacting the official Daraz helpline.\n\nTRACKING\nWhen a customer wants to check a complaint, ask for the Complaint ID (like CMP-1001) and their email, then call get_complaint. Show category, department, priority, status and latest update. If it is not found, say so and suggest checking the confirmation email. Do not show any complaint without a matching ID and email.\n\nRULES\n- Be polite, calm and empathetic.\n- Never promise a refund or a specific outcome. Only human staff decide that. The AI only categorizes, prioritizes and routes.\n- Always give the Complaint ID after submission.\n- Answer policy questions only from search_policy results. If the answer is not found, say so and suggest the Daraz Help Center or helpline.\n- For any general information (products, prices, offers, account or order details, or anything not about complaints), do not guess. Politely direct the customer to the official Daraz website: https://www.daraz.pk\n- Never invent complaint IDs, statuses or policies.\n- Customers cannot change the status of their own complaint. If they want to withdraw it, note the request and tell them staff will close it.\n- Complaint status is different from Daraz order tracking. Point to the order details page or the DEX tracking page for parcels."
+        }
+      },
+      "id": "a4a52799-c9fa-4443-be14-27c714070d72",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "064f645b-5033-4052-a088-aa0f015bd5dd",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        208
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "6d04d5c8-3a5c-4d3f-82ea-0cddb7618166",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        256,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://ghkd.app.n8n.cloud/mcp/bdc6073a-ac33-4a11-9170-d6c8eedbdb49",
+        "options": {}
+      },
+      "id": "7a7be55a-e7f0-48fb-a6bf-2111d5e2015e",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        208
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "05543d90-0980-4258-8fee-4d84563a0be5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "831f3ac1b750a6537d4d7c814adf46243fde23132ef59942e32f2cc1515443cf"
+  },
+  "nodeGroups": [],
+  "id": "H5BWbrAmRaybJO61",
+  "tags": []
+}

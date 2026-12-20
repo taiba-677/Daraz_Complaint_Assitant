@@ -1,0 +1,1246 @@
+{
+  "name": "rag mcp server",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "f31ebe84-5e9b-453e-9ad2-fd1d7d07daf7",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1va9AmMNGB3zct3JGN-WJ-wjSjqtDci3u",
+          "mode": "list",
+          "cachedResultName": "daraz_complaint_rag.txt",
+          "cachedResultUrl": "https://drive.google.com/file/d/1va9AmMNGB3zct3JGN-WJ-wjSjqtDci3u/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "id": "c15af281-20b3-40b1-83d2-b1f140fa79f3",
+      "name": "Download file",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "DZ8ZOOI39Cy7jtlO",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "id": "a8fc63a3-1c9a-4b1f-9daf-6d9eb74343f2",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        464,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "fa1e91b5-d34d-49f1-873e-5d49fe0b66e4",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        160
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "id": "dc503179-82e5-4f07-99b7-4c9f1e33eb88",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "path": "bdc6073a-ac33-4a11-9170-d6c8eedbdb49"
+      },
+      "id": "1aa42656-62c9-4222-bbca-ba68ac6ce233",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        144
+      ],
+      "webhookId": "bdc6073a-ac33-4a11-9170-d6c8eedbdb49"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this to answer questions about Daraz policies and the complaint process: returns (14-day window), refunds and refund times, change of mind rules, delivery and DEX info, payment methods, how to submit and track complaints, CMP-XXXX ID format, categories, departments, priorities, statuses, response times, escalation, privacy, support hours, contact details, and FAQs (not for looking up a specific complaint's status).",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "id": "1f19c0cc-1dbf-4c70-81d8-e36db44abc04",
+      "name": "Simple Vector Store1",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        128,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "31443425-9787-4378-b5ab-4616072b9952",
+      "name": "Embeddings OpenAI1",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        528
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Send an email notification to the customer: complaint confirmation after submission, status change updates, and resolution notices.",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', `The customer's email address`, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Short subject that includes the complaint ID, for example \"Complaint CMP-1001 received\"`, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Polite email body with the complaint ID, category, department, priority and status. For resolutions, include the resolution summary.`, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d2cca333-f721-4926-9544-68b62c218cc2",
+      "name": "send_notification",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        -208,
+        416
+      ],
+      "webhookId": "f2eca0c2-54a8-4fa1-a5f8-2de12a2aad6b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hVFDyUcv7ErnH3uK",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Submit a new complaint. Saves it as a new row with a generated complaint ID (CMP-XXXX) and status Pending. Returns the row including the ID. Extract category and priority from the complaint text.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g",
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 446279630,
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit#gid=446279630"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name', ``, 'string') }}",
+            "Customer Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Email', ``, 'string') }}",
+            "Order Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Order_Number', ``, 'string') }}",
+            "Seller Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Seller_Name', ``, 'string') }}",
+            "Product Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Product_Name', ``, 'string') }}",
+            "Complaint Description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Complaint_Description', ``, 'string') }}",
+            "Category": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Category', ``, 'string') }}",
+            "Priority": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Priority', `Low, Medium, High, Critical`, 'string') }}",
+            "Complaint ID": "=CMP-{{ Math.floor(1000 + Math.random() * 9000) }}",
+            "Status": "Pending",
+            "Date Submitted": "={{ $now }}",
+            "Last Updated": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "Complaint ID"
+          ],
+          "schema": [
+            {
+              "id": "Complaint ID",
+              "displayName": "Complaint ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Number",
+              "displayName": "Order Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Seller Name",
+              "displayName": "Seller Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Complaint Description",
+              "displayName": "Complaint Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date Submitted",
+              "displayName": "Date Submitted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Staff Notes",
+              "displayName": "Staff Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Resolution Summary",
+              "displayName": "Resolution Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "edbcc408-56f1-4519-997a-53910d4fd10c",
+      "name": "submit_complaint",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        416
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0nGsGmoy7YtikxAI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retrieve complaint details and status by complaint ID (for example CMP-1001).",
+        "documentId": {
+          "__rl": true,
+          "value": "1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g",
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 446279630,
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit#gid=446279630"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Complaint ID",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Complaint_ID', `The complaint ID, for example CMP-1001`, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "13c35d5d-e918-4f6b-8fed-56cda7e098e1",
+      "name": "get_complaint",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -592,
+        288
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0nGsGmoy7YtikxAI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Assign a complaint to the relevant department by complaint ID (for example Delivery Department) and set status to Assigned.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g",
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 446279630,
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit#gid=446279630"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Complaint ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Complaint_ID', `The complaint ID, for example CMP-1001`, 'string') }}",
+            "Department": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Department', ``, 'string') }}",
+            "Status": "Assigned",
+            "Last Updated": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "Complaint ID"
+          ],
+          "schema": [
+            {
+              "id": "Complaint ID",
+              "displayName": "Complaint ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order Number",
+              "displayName": "Order Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Seller Name",
+              "displayName": "Seller Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Complaint Description",
+              "displayName": "Complaint Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date Submitted",
+              "displayName": "Date Submitted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e29dd3be-ccda-4ad9-97b5-c45c0b1280a7",
+      "name": "assign_complaint",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -752,
+        256
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0nGsGmoy7YtikxAI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Staff only: update complaint status, priority, staff notes or resolution summary by complaint ID. Send a notification email after each change.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g",
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 446279630,
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit#gid=446279630"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Complaint ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Complaint_ID', `The complaint ID, for example CMP-1001`, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', `One of: Pending, Assigned, In Progress, Awaiting Customer, Escalated, Resolved, Closed, Rejected`, 'string') }}",
+            "Priority": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Priority', `One of: Low, Medium, High, Critical. Only change if asked.`, 'string') }}",
+            "Staff Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Staff_Notes', `Internal notes from staff`, 'string') }}",
+            "Resolution Summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Resolution_Summary', `Summary of the solution, only when status is Resolved`, 'string') }}",
+            "Last Updated": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "Complaint ID"
+          ],
+          "schema": [
+            {
+              "id": "Complaint ID",
+              "displayName": "Complaint ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order Number",
+              "displayName": "Order Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Seller Name",
+              "displayName": "Seller Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Complaint Description",
+              "displayName": "Complaint Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date Submitted",
+              "displayName": "Date Submitted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Staff Notes",
+              "displayName": "Staff Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resolution Summary",
+              "displayName": "Resolution Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "0b7f218f-16ed-4aca-b6a0-2ab8c1215c36",
+      "name": "update_complaint",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -400,
+        352
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0nGsGmoy7YtikxAI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Staff and customer lookup: list complaints filtered by ONE column: Status, Department, Priority or Customer Email. Use for requests like all pending complaints, complaints for the Delivery Department, or all complaints from an email.",
+        "documentId": {
+          "__rl": true,
+          "value": "1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g",
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 446279630,
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit#gid=446279630"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Filter_Column', `One of: Status, Department, Priority, Customer Email`, 'string') }}",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Filter_Value', `The value to match, for example Pending, Delivery Department, High or name@example.com`, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5b1c2f0e-1a11-4c55-9a01-0c1d2e3f4a01",
+      "name": "list_complaints",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        464
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0nGsGmoy7YtikxAI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Escalate a complaint to management: sets status to Escalated and records the reason in Staff Notes. After calling it, ALWAYS call notify_manager with the same complaint ID and reason.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g",
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 446279630,
+          "mode": "list",
+          "cachedResultName": "Complaints_headers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G29UjCVCgFBlj3MbLFEx4hPkRkgTgQJuf2gkTpmgD2g/edit#gid=446279630"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Complaint ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Complaint_ID', `The complaint ID, for example CMP-1001`, 'string') }}",
+            "Status": "Escalated",
+            "Staff Notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Escalation_Reason', `Reason for escalation`, 'string') }}",
+            "Last Updated": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "Complaint ID"
+          ],
+          "schema": [
+            {
+              "id": "Complaint ID",
+              "displayName": "Complaint ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order Number",
+              "displayName": "Order Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Seller Name",
+              "displayName": "Seller Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Product Name",
+              "displayName": "Product Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Complaint Description",
+              "displayName": "Complaint Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date Submitted",
+              "displayName": "Date Submitted",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last Updated",
+              "displayName": "Last Updated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Staff Notes",
+              "displayName": "Staff Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resolution Summary",
+              "displayName": "Resolution Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "5b1c2f0e-1a11-4c55-9a01-0c1d2e3f4a02",
+      "name": "escalate_complaint",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        464
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0nGsGmoy7YtikxAI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Email the manager about an escalated complaint. Call right after escalate_complaint.",
+        "sendTo": "taibamalik210@gmail.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `Subject including the complaint ID, for example Escalated: CMP-1001`, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Complaint ID, category, department, priority, customer details and the escalation reason`, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5b1c2f0e-1a11-4c55-9a01-0c1d2e3f4a03",
+      "name": "notify_manager",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        1136,
+        448
+      ],
+      "webhookId": "c4a7052d-fd99-440a-b982-3c7f5f31c2e1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hVFDyUcv7ErnH3uK",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_notification": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "submit_complaint": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_complaint": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "assign_complaint": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_complaint": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "list_complaints": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "escalate_complaint": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "notify_manager": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "1b43f8ee-be65-40d8-ab50-510f62f83dc5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "831f3ac1b750a6537d4d7c814adf46243fde23132ef59942e32f2cc1515443cf"
+  },
+  "nodeGroups": [],
+  "id": "PZDtkTrErI4y49L0",
+  "tags": []
+}
