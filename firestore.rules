@@ -1,0 +1,328 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrapAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['taibamalik210@gmail.com', 'nehaamalik986@gmail.com'];
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          || isBootstrapAdminEmail()
+        );
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidComplaintId(id) {
+      return id is string
+        && id.size() >= 5
+        && id.size() <= 24
+        && id.matches('^CMP-[0-9]+$');
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 5
+        && val.size() <= 180
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'createdAt', 'updatedAt'])
+        && data.ownerId == uid
+        && isValidId(data.ownerId)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data, uid) {
+      return data.keys().hasAll(['ownerId', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'updatedAt'])
+        && data.ownerId == uid
+        && isValidId(data.ownerId)
+        && isValidEmail(data.email)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'Delivery',
+        'Product Quality',
+        'Billing & Payment',
+        'Refund & Returns',
+        'Seller Issue',
+        'Order Cancellation',
+        'Customer Service',
+        'Technical / Account Issue',
+        'Other'
+      ];
+    }
+
+    function isValidDepartment(dept) {
+      return dept in [
+        'Delivery Department',
+        'Quality Assurance Department',
+        'Billing Department',
+        'Refunds Department',
+        'Seller Support Department',
+        'Customer Service Department',
+        'IT Support Department'
+      ];
+    }
+
+    function isValidPriority(priority) {
+      return priority in ['Low', 'Medium', 'High', 'Critical'];
+    }
+
+    function isValidStatus(status) {
+      return status in [
+        'Pending',
+        'Assigned',
+        'In Progress',
+        'Awaiting Customer',
+        'Escalated',
+        'Resolved',
+        'Closed',
+        'Rejected'
+      ];
+    }
+
+    function isTerminalStatus(status) {
+      return status in ['Resolved', 'Closed', 'Rejected'];
+    }
+
+    function isValidComplaint(data, complaintId) {
+      return data.keys().hasAll([
+          'complaintId', 'ownerId', 'customerName', 'customerEmail',
+          'orderNumber', 'sellerName', 'productName', 'complaintDescription',
+          'category', 'department', 'priority', 'status',
+          'staffNotes', 'resolutionSummary', 'dateSubmitted', 'lastUpdated',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'complaintId', 'ownerId', 'customerName', 'customerEmail',
+          'orderNumber', 'sellerName', 'productName', 'complaintDescription',
+          'category', 'department', 'priority', 'status',
+          'staffNotes', 'resolutionSummary', 'dateSubmitted', 'lastUpdated',
+          'createdAt', 'updatedAt'
+        ])
+        && data.complaintId == complaintId
+        && isValidComplaintId(data.complaintId)
+        && isValidId(data.ownerId)
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 140
+        && isValidEmail(data.customerEmail)
+        && data.orderNumber is string && data.orderNumber.size() <= 80
+        && data.sellerName is string && data.sellerName.size() <= 140
+        && data.productName is string && data.productName.size() <= 200
+        && data.complaintDescription is string && data.complaintDescription.size() >= 5 && data.complaintDescription.size() <= 2000
+        && isValidCategory(data.category)
+        && isValidDepartment(data.department)
+        && isValidPriority(data.priority)
+        && isValidStatus(data.status)
+        && data.staffNotes is string && data.staffNotes.size() <= 1500
+        && data.resolutionSummary is string && data.resolutionSummary.size() <= 1500
+        && data.dateSubmitted is string && data.dateSubmitted.size() >= 10 && data.dateSubmitted.size() <= 40
+        && data.lastUpdated is string && data.lastUpdated.size() >= 10 && data.lastUpdated.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidComplaintEvent(data, complaintId, eventId) {
+      return data.keys().hasAll([
+          'eventId', 'ownerId', 'complaintId', 'action', 'actor',
+          'summary', 'nextStatus', 'notificationSent', 'timestamp', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'eventId', 'ownerId', 'complaintId', 'action', 'actor',
+          'summary', 'nextStatus', 'notificationSent', 'timestamp', 'createdAt'
+        ])
+        && data.eventId == eventId
+        && isValidId(data.eventId)
+        && data.complaintId == complaintId
+        && isValidComplaintId(data.complaintId)
+        && isValidId(data.ownerId)
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 100
+        && data.actor in ['Customer', 'Admin', 'AI Assistant', 'System']
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500
+        && data.nextStatus is string && data.nextStatus.size() <= 40
+        && data.notificationSent is bool
+        && data.timestamp is string && data.timestamp.size() >= 10 && data.timestamp.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['active'])
+        && data.keys().hasOnly(['active'])
+        && data.active == true;
+    }
+
+    // --- Trusted Admin Allowlist (bootstrap UID + verified bootstrap email + Firebase Console managed) ---
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list: if false;
+      allow create: if isValidId(adminId)
+        && isOwner(adminId)
+        && (adminId == 'bPK4kWSshXThhfKJDdbipzyJVAZ2' || isBootstrapAdminEmail())
+        && isValidAdminDoc(incoming());
+      allow update, delete: if false;
+    }
+
+    // --- User Profiles (owner-only, PII isolated in /private/profile) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if false;
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'profile' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && docId == 'profile'
+          && isOwner(userId)
+          && isValidUserPrivate(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && docId == 'profile'
+          && isOwner(userId)
+          && isValidUserPrivate(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    // --- Complaints (single source of truth for Customer and Admin) ---
+    match /complaints/{complaintId} {
+      allow get: if isValidComplaintId(complaintId)
+        && isSignedIn()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && (resource.data.ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && isValidComplaintId(complaintId)
+        && isValidComplaint(incoming(), complaintId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'Pending'
+        && incoming().staffNotes == ''
+        && incoming().resolutionSummary == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidComplaintId(complaintId)
+        && isValidComplaint(incoming(), complaintId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().complaintId == existing().complaintId
+        && incoming().dateSubmitted == existing().dateSubmitted
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Authorized Admin can manage status, notes, resolution, routing (including correcting terminal states)
+          (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'staffNotes', 'resolutionSummary', 'department', 'priority', 'lastUpdated', 'updatedAt'
+            ]))
+          ||
+          // Tier 2: Owner can update non-terminal order details only
+          (existing().ownerId == request.auth.uid
+            && !isTerminalStatus(existing().status)
+            && incoming().status == existing().status
+            && incoming().staffNotes == existing().staffNotes
+            && incoming().resolutionSummary == existing().resolutionSummary
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'orderNumber', 'sellerName', 'productName', 'lastUpdated', 'updatedAt'
+            ]))
+        );
+
+      allow delete: if false;
+
+      // --- Activity Events Subcollection (Master Gate parent ownership / admin check) ---
+      match /events/{eventId} {
+        allow get: if isValidComplaintId(complaintId)
+          && isValidId(eventId)
+          && isSignedIn()
+          && exists(/databases/$(database)/documents/complaints/$(complaintId))
+          && (
+            get(/databases/$(database)/documents/complaints/$(complaintId)).data.ownerId == request.auth.uid
+            || isAdmin()
+          );
+
+        allow list: if isSignedIn()
+          && exists(/databases/$(database)/documents/complaints/$(complaintId))
+          && (
+            get(/databases/$(database)/documents/complaints/$(complaintId)).data.ownerId == request.auth.uid
+            || isAdmin()
+          );
+
+        allow create: if isSignedIn()
+          && isValidComplaintId(complaintId)
+          && isValidId(eventId)
+          && isValidComplaintEvent(incoming(), complaintId, eventId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/complaints/$(complaintId))
+          && (
+            (isAdmin()
+              && incoming().ownerId == get(/databases/$(database)/documents/complaints/$(complaintId)).data.ownerId
+              && incoming().actor in ['Admin', 'System'])
+            ||
+            (get(/databases/$(database)/documents/complaints/$(complaintId)).data.ownerId == request.auth.uid
+              && incoming().ownerId == request.auth.uid
+              && incoming().actor in ['Customer', 'AI Assistant', 'System'])
+          );
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

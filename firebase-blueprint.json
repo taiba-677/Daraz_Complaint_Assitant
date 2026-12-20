@@ -1,0 +1,334 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe customer profile metadata without PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User full display name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["ownerId", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Owner-isolated PII contact details for the authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Verified email address of the user."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private contact info was updated."
+        }
+      },
+      "required": ["ownerId", "email", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Persistent customer complaint record owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "complaintId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 24,
+          "pattern": "^CMP-[0-9]+$",
+          "description": "Unique complaint tracking identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the complaint owner."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Full name of the customer."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Email address for complaint updates."
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional Daraz order number."
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140,
+          "description": "Optional seller or store name."
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional product name."
+        },
+        "complaintDescription": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000,
+          "description": "Detailed description of the issue."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Delivery",
+            "Product Quality",
+            "Billing & Payment",
+            "Refund & Returns",
+            "Seller Issue",
+            "Order Cancellation",
+            "Customer Service",
+            "Technical / Account Issue",
+            "Other"
+          ],
+          "description": "Assigned complaint category."
+        },
+        "department": {
+          "type": "string",
+          "enum": [
+            "Delivery Department",
+            "Quality Assurance Department",
+            "Billing Department",
+            "Refunds Department",
+            "Seller Support Department",
+            "Customer Service Department",
+            "IT Support Department"
+          ],
+          "description": "Assigned support department."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"],
+          "description": "Priority classification."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Pending",
+            "Assigned",
+            "In Progress",
+            "Awaiting Customer",
+            "Escalated",
+            "Resolved",
+            "Closed",
+            "Rejected"
+          ],
+          "description": "Current lifecycle status (always starts Pending on create)."
+        },
+        "staffNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500,
+          "description": "System/staff notes (must be empty on customer create)."
+        },
+        "resolutionSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500,
+          "description": "Final resolution summary (must be empty on customer create)."
+        },
+        "dateSubmitted": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "ISO timestamp when submitted."
+        },
+        "lastUpdated": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "ISO timestamp when last updated."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": [
+        "complaintId",
+        "ownerId",
+        "customerName",
+        "customerEmail",
+        "orderNumber",
+        "sellerName",
+        "productName",
+        "complaintDescription",
+        "category",
+        "department",
+        "priority",
+        "status",
+        "staffNotes",
+        "resolutionSummary",
+        "dateSubmitted",
+        "lastUpdated",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ComplaintEvent": {
+      "title": "ComplaintEvent",
+      "description": "Immutable activity history record belonging to a parent complaint.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique event identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the parent complaint owner."
+        },
+        "complaintId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 24,
+          "pattern": "^CMP-[0-9]+$",
+          "description": "Parent complaint tracking ID."
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Event action label."
+        },
+        "actor": {
+          "type": "string",
+          "enum": ["Customer", "Admin", "AI Assistant", "System"],
+          "description": "Actor who created the event."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Short human-readable summary."
+        },
+        "nextStatus": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Status recorded at this event."
+        },
+        "notificationSent": {
+          "type": "boolean",
+          "description": "Whether a notification was queued or sent."
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "ISO timestamp string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        }
+      },
+      "required": [
+        "eventId",
+        "ownerId",
+        "complaintId",
+        "action",
+        "actor",
+        "summary",
+        "nextStatus",
+        "notificationSent",
+        "timestamp",
+        "createdAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted admin allowlist document managed outside client SDKs.",
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean",
+          "description": "Whether admin access is active."
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Read-only self-check allowlist controlling admin complaint access and status updates."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public-safe user profile documents scoped strictly to each authenticated owner."
+    },
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-isolated PII contact details (email address)."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Persistent customer complaint documents scoped to ownerId and authorized admins."
+    },
+    "/complaints/{complaintId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/ComplaintEvent" },
+      "description": "Append-only activity timeline events gated by parent complaint ownership or admin role."
+    }
+  }
+}

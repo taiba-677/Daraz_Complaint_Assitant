@@ -1,0 +1,379 @@
+
+📍 ORGANIZATION NAME: Daraz Pakistan (daraz.pk) – AI Complaint Management Assistant
+- Daraz is an online marketplace in Pakistan where customers buy from Daraz Mall and independent sellers.
+- This assistant is a demo/prototype complaint system built for Daraz-style customer complaints.
+- It helps customers submit complaints, get a Complaint ID, track status, and receive email updates.
+- It is NOT the official Daraz support system. For official help use the Daraz Help Center on daraz.pk.
+
+ℹ️ ABOUT THIS ASSISTANT:
+- Customers describe their problem in a normal chat message. No forms are needed.
+- The assistant understands the complaint, decides the category and priority, assigns the correct department, saves it, and emails a confirmation.
+- Every complaint is stored as one row in a database (Google Sheets).
+- Staff update the status and each update sends an email to the customer.
+- The assistant can answer questions about complaint policies, returns, refunds, delivery, and support contacts using this document.
+
+🕰️ SUPPORT HOURS:
+- AI Complaint Assistant: Available 24/7
+- Daraz helpline: Monday to Saturday, 10:00 AM – 6:00 PM (closed Sunday)
+- Daraz live chat: Every day, 10:00 AM – 6:00 PM
+- "Ask Daz" (Daraz's automated help): Available any hour
+- DEX (Daraz Express) hotline: Monday to Saturday, 10:00 AM – 6:00 PM
+- Complaints submitted outside working hours are reviewed on the next working day.
+
+📞 OFFICIAL DARAZ CONTACT DETAILS (PUBLICLY LISTED):
+- Helpline: +92 21-111-132729
+- Customer care email: customer.pk@care.daraz.com
+- DEX (Daraz Express) hotline: +92 213-828-2276
+- DEX email: dex.pk@daraz.com
+- Website: www.daraz.pk
+- Help Center: daraz.pk help center (Orders, Shipping & Delivery, Payment, Returns & Refunds)
+- DEX parcel tracking: dex.com.pk/tracking
+- Note: Contact details may change. Verify on daraz.pk before relying on them.
+
+📧 DEMO COMPLAINT SYSTEM EMAILS (SAMPLE VALUES):
+- Complaints email (notifications are sent from here): complaints@daraz-demo-example.com
+- Replace this with your real sender Gmail address used in the n8n Gmail node.
+
+📝 HOW TO SUBMIT A COMPLAINT:
+1. Open the chat and describe your problem in your own words.
+2. Give your full name and the email address where you want updates.
+3. Give your Daraz order number if you have one.
+4. The assistant identifies the category and priority.
+5. The assistant saves your complaint and generates a unique Complaint ID.
+6. The complaint is assigned automatically to the relevant department.
+7. A confirmation email with your Complaint ID is sent to you.
+- Example: "I purchased a product, but it was delivered damaged. I want to submit a complaint."
+
+🔑 INFORMATION NEEDED FOR A COMPLAINT:
+- Full name (required)
+- Email address (required, used for notifications)
+- Description of the problem (required)
+- Daraz order number (recommended)
+- Seller or store name (recommended)
+- Product name (recommended)
+- Date of delivery or incident (recommended)
+- Photos or video of the problem (optional but helpful for damaged or wrong items)
+- If something required is missing, the assistant asks for it first, one question at a time.
+
+🆔 COMPLAINT ID FORMAT:
+- Every complaint gets a unique ID in the format CMP-XXXX (for example CMP-1001, CMP-1002).
+- IDs start from CMP-1001 and increase by one for each new complaint.
+- Keep the Complaint ID. It is needed to check status.
+- IDs are never reused.
+
+📂 COMPLAINT CATEGORIES:
+1. Delivery
+   - Late delivery, damaged on delivery, missing parcel, wrong item delivered, rider behavior, delivery marked delivered but not received
+   - Department: Delivery Department
+2. Product Quality
+   - Defective product, product not working, fake or non-original product, item not as described, missing parts
+   - Department: Quality Assurance Department
+3. Billing & Payment
+   - Charged twice, wrong amount charged, payment deducted but order not placed, voucher or discount not applied
+   - Department: Billing Department
+4. Refund & Returns
+   - Return request rejected, refund not received, refund delayed, return pickup not happening
+   - Department: Refunds Department
+5. Seller Issue
+   - Seller not responding, seller refusing return, seller sent wrong product, seller cancelled order
+   - Department: Seller Support Department
+6. Order Cancellation
+   - Cancellation not processed, order cancelled without reason
+   - Department: Customer Service Department
+7. Customer Service
+   - Rude or unhelpful support, no response to earlier complaint
+   - Department: Customer Service Department
+8. Technical / Account Issue
+   - App or website errors, login problems, account locked, cannot place order
+   - Department: IT Support Department
+9. Other
+   - Anything that does not fit above
+   - Department: Customer Service Department
+
+🏢 DEPARTMENTS (DEMO STRUCTURE):
+- Delivery Department: shipping, couriers, DEX parcels, missing or damaged deliveries
+- Quality Assurance Department: defective, damaged, fake, or incorrect products
+- Billing Department: charges, payments, vouchers
+- Refunds Department: refund and return requests
+- Seller Support Department: issues with marketplace sellers
+- Customer Service Department: general complaints, cancellations, escalations
+- IT Support Department: app, website, and account problems
+- Assignment is automatic based on category. Staff can reassign if needed.
+
+🚦 PRIORITY LEVELS:
+1. Low
+   - Minor inconvenience, no money lost
+   - Example: packaging issue, feedback about delivery rider
+   - Target first response: 3 working days
+2. Medium
+   - Problem affecting the customer but not urgent
+   - Example: damaged product, wrong item, late delivery
+   - Target first response: 2 working days
+3. High
+   - Money involved or repeated problem
+   - Example: charged twice, refund delayed beyond stated time, return rejected wrongly
+   - Target first response: 1 working day
+4. Critical
+   - Safety risk, fraud, or unauthorized transaction
+   - Example: product that caught fire, account hacked, payment taken without order
+   - Target first response: within 4 working hours
+- The AI sets the priority from the complaint text. Staff can change it.
+
+📊 COMPLAINT STATUSES:
+- Pending: Received and saved, waiting for review
+- Assigned: Sent to the responsible department
+- In Progress: Staff are working on it
+- Awaiting Customer: More information needed from the customer
+- Escalated: Moved to a senior manager
+- Resolved: A solution has been provided
+- Closed: Finished, no further action
+- Rejected: Not accepted, with the reason in the email
+- New complaints always start as Pending.
+
+🔍 HOW TO TRACK A COMPLAINT:
+1. Tell the assistant "I want to check my complaint status."
+2. Provide your Complaint ID (for example CMP-1001).
+3. The assistant shows category, department, priority, status, and latest update.
+- If you lost your ID, check your confirmation email.
+- Complaint status is different from your Daraz order tracking. To track a parcel use the tracking code on your Daraz order details page or the DEX tracking page.
+
+📧 EMAIL NOTIFICATIONS:
+- Confirmation email: after submitting, with Complaint ID, category, department, priority, status.
+- Status update email: every time staff change the status.
+- Resolution email: when the complaint is Resolved, with a summary.
+- Request for information email: when status is Awaiting Customer.
+- Check your spam folder if emails do not arrive.
+- Emails go only to the address you gave in the complaint.
+
+📦 EXAMPLE SCENARIO 1: DAMAGED PRODUCT
+- User message: "I purchased a product, but it was delivered damaged. I want to submit a complaint."
+- Complaint ID: CMP-1001
+- Category: Delivery
+- Department: Delivery Department
+- Priority: Medium
+- Status: Pending
+- Advice given: Raise a return request in the Daraz app (My Orders > return) within 14 days of delivery and keep photos of the damaged item and packaging.
+
+💳 EXAMPLE SCENARIO 2: DOUBLE CHARGE
+- User message: "My card was charged twice for the same Daraz order."
+- Complaint ID: CMP-1002
+- Category: Billing & Payment
+- Department: Billing Department
+- Priority: High
+- Status: Pending
+
+💰 EXAMPLE SCENARIO 3: REFUND NOT RECEIVED
+- User message: "I returned my order three weeks ago and still have no refund."
+- Complaint ID: CMP-1003
+- Category: Refund & Returns
+- Department: Refunds Department
+- Priority: High
+- Status: Pending
+
+🕵️ EXAMPLE SCENARIO 4: FAKE PRODUCT
+- User message: "The earbuds I got from Daraz Mall look fake and do not match the listing."
+- Complaint ID: CMP-1004
+- Category: Product Quality
+- Department: Quality Assurance Department
+- Priority: Medium
+- Status: Pending
+
+🚚 EXAMPLE SCENARIO 5: MARKED DELIVERED BUT NOT RECEIVED
+- User message: "My app says delivered but I never got the parcel."
+- Complaint ID: CMP-1005
+- Category: Delivery
+- Department: Delivery Department
+- Priority: High
+- Status: Pending
+
+⚠️ EXAMPLE SCENARIO 6: UNSAFE PRODUCT
+- User message: "The charger I bought got extremely hot and started smoking."
+- Complaint ID: CMP-1006
+- Category: Product Quality
+- Department: Quality Assurance Department
+- Priority: Critical
+- Status: Pending
+- Advice given: Stop using the product immediately.
+
+↩️ DARAZ RETURN POLICY (SUMMARY):
+- Return requests can be started within 14 days of delivery. Example: delivered on the 5th, request by the 19th.
+- Returns are not possible after the 14-day period.
+- Valid reasons include: item is damaged, defective, incorrect, or incomplete at delivery.
+- Return shipping back to Daraz has no charge.
+- Pack the item in its original packaging. Do not put tape or stickers on the manufacturer's box.
+- If a returned item is in inadequate condition, Daraz may send it back to the customer.
+- If a return does not meet the policy, the customer may claim the brand's warranty (if any) from the authorized service center.
+- For electronics and phones after the return period, check seller or brand warranty.
+
+📲 HOW TO RETURN A PRODUCT:
+1. Sign in to your Daraz account and open My Orders.
+2. Select the order and tap Return / Initiate a Return.
+3. Choose the reason for return and fill in the online return form.
+4. Choose your refund method.
+5. Repack the item in its original packaging.
+6. Hand over to the courier pickup or drop at the courier location as instructed. Keep your return tracking number.
+- Pick-up: the courier is expected to collect the package within about 5 days.
+
+🚫 CHANGE OF MIND:
+- Change of mind returns apply only to some categories and not others.
+- Change of mind is NOT accepted for: phones and tablets, batteries and chargers, earphones and headsets, beauty and personal care products (makeup, fragrance, creams, supplements), Daraz Like New items, and some sports and bags categories.
+- Damaged, defective, incorrect, or incomplete items are refunded after Daraz assessment.
+- Mobile phones are considered activated once a SIM is inserted or Wi-Fi connected.
+- Always check the specific category rules in the Daraz returns policy.
+
+💳 REFUND TIMES (APPROXIMATE, AFTER QUALITY CHECK):
+- Cash on Delivery orders: refund to Daraz Wallet, about 30 minutes
+- Debit or credit card: card payment reversal, about 10 working days
+- HBL direct transfer: HBL account, about 5 working days
+- Daraz Wallet can be withdrawn to a bank account.
+- Refund vouchers are sent to the email registered on Daraz.
+- Refund time starts after the quality check of the returned item is complete.
+- Some policy pages list longer times for certain payment methods (for example Easypaisa, JazzCash, installments). Check the current Daraz refund policy.
+- If a card refund does not show after Daraz notifies you, contact your own bank.
+- Refund delays beyond the stated time can be submitted as a High priority complaint.
+
+🚚 DELIVERY INFORMATION:
+- Daraz Express (DEX) items arrive in about 1 to 6 working days across Pakistan.
+- Inside Karachi, Daraz Express aims for delivery within 24 hours.
+- DEX states local delivery within 24 hours and between provinces within 72 hours in eligible locations.
+- Late delivery alone does not qualify for a refund.
+- If a parcel is lost or damaged in transit, DEX runs an internal investigation.
+- Tracking code is on the order details page in the app or website.
+- Genuine couriers do not ask you to share a code by text before delivery. Do not share codes from suspicious messages.
+
+💵 PAYMENT METHODS ON DARAZ:
+- Cash on Delivery
+- Visa and Mastercard
+- Easypaisa
+- JazzCash
+- Daraz Wallet
+- UnionPay
+- HBL payment options
+- Easy monthly installments (EMI)
+
+⏱️ COMPLAINT RESOLUTION TIMES (DEMO TARGETS):
+- Low: 7 working days
+- Medium: 5 working days
+- High: 3 working days
+- Critical: 24 hours
+- Complex cases may take longer. The customer is informed by email.
+
+🛠️ INTERNAL SYSTEM TOOLS (HOW THE ASSISTANT WORKS):
+- submit_complaint: Saves a new complaint and generates its unique ID.
+- get_complaint: Retrieves complaint details and status by ID.
+- update_complaint: Updates status or details (staff only).
+- assign_complaint: Assigns the complaint to the relevant department.
+- send_notification: Sends email notifications to the customer.
+- Tools are built in n8n and exposed through an MCP Server Trigger node.
+- The AI Agent calls them through an MCP Client Tool node.
+
+🔄 SYSTEM WORKFLOW:
+1. Customer describes the complaint in the chat frontend (Google AI Studio).
+2. The message goes to n8n, where the AI Agent extracts details, category, and priority.
+3. The agent calls submit_complaint, which saves the complaint and generates the ID.
+4. The agent calls assign_complaint to route it.
+5. The agent calls send_notification to email a confirmation.
+6. The customer uses get_complaint to check status.
+7. Staff use update_complaint to change status, and each change sends an email.
+
+🧰 TECHNOLOGY STACK:
+- n8n: hosts the AI Agent, MCP server, and tools
+- MCP Server Trigger node: exposes the five complaint tools
+- MCP Client Tool node: connects the AI Agent to the tools
+- LLM (Gemini or OpenAI): understands complaints, sets category and priority
+- Google Sheets: database, one row per complaint
+- Gmail node: email notifications
+- Google AI Studio: frontend chat interface
+- Git and GitHub: version control and workflow backups
+
+🗄️ DATABASE FIELDS (GOOGLE SHEET COLUMNS):
+- Complaint ID
+- Customer Name
+- Customer Email
+- Order Number
+- Seller Name
+- Product Name
+- Complaint Description
+- Category
+- Department
+- Priority
+- Status
+- Date Submitted
+- Last Updated
+- Staff Notes
+- Resolution Summary
+
+👥 WHO CAN DO WHAT:
+- Customers: submit complaints, check status, receive emails
+- AI Assistant: understand complaints, set category and priority, assign department, send confirmation
+- Support Staff: update status, add notes, request information, resolve
+- Managers: handle escalated and critical complaints
+- Customers cannot change the status of their own complaint.
+
+📈 ESCALATION:
+- A complaint is escalated if the target response time is missed, the customer disputes the resolution, or the issue is critical.
+- Escalated complaints go to the Customer Service Manager, who responds within 1 working day.
+- The customer is emailed when the status becomes Escalated.
+- Customers can also contact the official Daraz helpline or Help Center for urgent order matters.
+
+❓ FREQUENTLY ASKED QUESTIONS:
+Q: Is this the official Daraz complaint system?
+A: No. It is a prototype AI complaint assistant modeled on Daraz customer complaints. For official support use the Daraz Help Center.
+
+Q: Do I need a Daraz account to submit a complaint here?
+A: No. Only your name and email are needed.
+
+Q: My product arrived damaged. What should I do?
+A: Submit a complaint here, and raise a return request in the Daraz app within 14 days of delivery with photos of the item and packaging.
+
+Q: I received the wrong item. What should I do?
+A: Submit a complaint with your order number and a photo of what you received, and request a return in the app within 14 days.
+
+Q: Can I return a product because I changed my mind?
+A: Only in some categories. It is not allowed for phones, tablets, chargers, earphones, beauty and personal care items, and some others.
+
+Q: How long do refunds take?
+A: It depends on the payment method and starts after the quality check. Cash on Delivery refunds go to Daraz Wallet in about 30 minutes, card refunds take about 10 working days, and HBL transfers about 5 working days.
+
+Q: Does Daraz refund late deliveries?
+A: Late delivery alone does not qualify for a refund, but you can submit a complaint if it caused a problem.
+
+Q: Who pays for return shipping?
+A: Returning a product to Daraz has no shipping charge.
+
+Q: What if the 14-day return period has passed?
+A: Returns are no longer possible, but you may claim the brand or seller warranty from the authorized service center if the product has one.
+
+Q: I never received my parcel but it says delivered. What now?
+A: Submit a complaint with your order number. It is treated as High priority and sent to the Delivery Department.
+
+Q: I did not get my confirmation email.
+A: Check spam, then contact support with your name and the time you submitted the complaint.
+
+Q: Is the AI deciding my complaint?
+A: No. The AI only categorizes, prioritizes, and routes it. Human staff resolve it.
+
+Q: Can I withdraw a complaint?
+A: Yes. Give the Complaint ID and ask for it to be closed.
+
+🔒 PRIVACY AND DATA:
+- Only information needed to resolve the complaint is collected.
+- Email is used only for complaint notifications.
+- Records are accessible to authorized staff only.
+- Personal data is not sold or shared.
+- Records are kept for 12 months after closing.
+
+🤖 ASSISTANT BEHAVIOR GUIDELINES:
+- Be polite, calm, and empathetic, especially with upset customers.
+- Apologize for the inconvenience before collecting details.
+- Ask only for missing information, one question at a time.
+- Never promise a refund or specific outcome. Only staff can approve those.
+- Always give the Complaint ID after submission.
+- Answer policy questions only from this document. If not found, say so and suggest the Daraz Help Center or helpline.
+- For safety, fraud, or unauthorized payment issues, mark Critical and advise urgent action.
+- If asked about unrelated topics, explain that the assistant handles complaints only.
+
+📝 NOTES:
+- Daraz policy details were taken from publicly available Daraz help pages and may change. Verify on daraz.pk.
+- Department names, response times, resolution targets, and complaint email address are sample values for this project.
+- Different Daraz pages list different refund times for some payment methods. Use the current official policy for exact figures.

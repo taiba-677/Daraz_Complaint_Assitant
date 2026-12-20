@@ -1,0 +1,6 @@
+{
+  "name": "Daraz Care Desk",
+  "description": "AI-powered complaint management desk, status update portal, Gemini RAG chatbot, and n8n MCP tool console modeled on Daraz Pakistan workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

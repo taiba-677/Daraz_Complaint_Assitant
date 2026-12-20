@@ -1,0 +1,47 @@
+{
+  "nextSequence": 6071,
+  "complaints": [
+    {
+      "complaintId": "CMP-6070",
+      "customerName": "Tayyaba Shakeel",
+      "customerEmail": "tayyabashakeel011@gmail.com",
+      "orderNumber": "Order-11",
+      "sellerName": "Saif",
+      "productName": "",
+      "complaintDescription": "Customer ordered shoes in medium size but received a larger size.",
+      "category": "Delivery",
+      "department": "Delivery Department",
+      "priority": "Medium",
+      "status": "In Progress",
+      "dateSubmitted": "2026-12-20T11:55:46.361+05:00",
+      "lastUpdated": "2026-12-20T11:55:53.570+05:00",
+      "staffNotes": "",
+      "resolutionSummary": ""
+    }
+  ],
+  "auditEvents": [
+    {
+      "id": "evt-6070-2",
+      "complaintId": "CMP-6070",
+      "action": "Status Updated",
+      "actor": "System",
+      "summary": "Assigned to Delivery Department and moved to In Progress.",
+      "previousStatus": "Pending",
+      "nextStatus": "In Progress",
+      "notificationSent": false,
+      "timestamp": "2026-12-20T11:55:53.570+05:00"
+    },
+    {
+      "id": "evt-6070-1",
+      "complaintId": "CMP-6070",
+      "action": "Complaint Submitted",
+      "actor": "Customer",
+      "summary": "Categorized as Delivery (Medium) for Order-11 from seller Saif.",
+      "nextStatus": "Pending",
+      "notificationSent": true,
+      "timestamp": "2026-12-20T11:55:46.361+05:00"
+    }
+  ],
+  "mcpLogs": [],
+  "adminCredential": null
+}
