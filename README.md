@@ -44,11 +44,6 @@ MCP Server Trigger (complaint tools)
 Google Sheets + Gmail
 ```
 
-| MCP Server Workflow | MCP Client / AI Agent Workflow |
-|---|---|
-| ![MCP Server](screenshots/Complaint_assistant_mcp_server.png) | ![MCP Client](screenshots/Complaint_assistant_mcp_client.png) |
-
----
 
 ## MCP Tools
 
